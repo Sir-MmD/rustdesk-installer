@@ -28,7 +28,7 @@ fi
 
 rdi_globals() {
     APP_ID="rustdesk-installer"
-    APP_VERSION="1.1.0"
+    APP_VERSION="1.0.0"
     UA="$APP_ID/$APP_VERSION"
 
     PKG="rustdesk-server"
@@ -168,19 +168,23 @@ logline() {
     return 0
 }
 
-# "RustDesk" in blue, "Installer" in bold (each line splits at column 34)
+# "RustDesk" in blue, "Installer" in bold (each line splits at column 34),
+# with the version at the end of the last line
 rdi_banner() {
-    local l
+    local l n=0
     printf '\n'
     while IFS= read -r l; do
-        printf '%s%s%s%s%s\n' "$BLUE" "${l:0:34}" "$BOLD" "${l:34}" "$RESET"
+        n=$((n + 1))
+        printf '%s%s%s%s%s' "$BLUE" "${l:0:34}" "$BOLD" "${l:34}" "$RESET"
+        ((n == 4)) && printf '  %sv%s%s' "$GREEN" "$APP_VERSION" "$RESET"
+        printf '\n'
     done <<'BANNER'
  ___         _   ___         _     ___         _        _ _
 | _ \_  _ __| |_|   \ ___ __| |__ |_ _|_ _  __| |_ __ _| | |___ _ _
 |   / || (_-<  _| |) / -_|_-< / /  | || ' \(_-<  _/ _` | | / -_) '_|
 |_|_\\_,_/__/\__|___/\___/__/_\_\ |___|_||_/__/\__\__,_|_|_\___|_|
 BANNER
-    printf '\n %sv%s%s  Self-hosted RustDesk Server (hbbs + hbbr) for Linux\n\n' "$BOLD" "$APP_VERSION" "$RESET"
+    printf '\n Self-hosted RustDesk Server (hbbs + hbbr) for Linux\n\n'
 }
 
 rdi_cols() {

@@ -29,7 +29,7 @@ $RustDeskInstaller = {
     $ProgressPreference = 'SilentlyContinue'
 
     $AppId = 'rustdesk-installer'
-    $AppVersion = '1.1.0'
+    $AppVersion = '1.0.0'
     $UA = "$AppId/$AppVersion"
 
     $Pkg = 'rustdesk-server'
@@ -298,7 +298,8 @@ namespace RustDeskInstaller
         try { Add-Content -LiteralPath $InstallerLog -Value ('[{0}] [RDI] {1}' -f (Get-Date -Format 'yyyy-MM-ddTHH:mm:ss'), $t) } catch { }
     }
 
-    # "RustDesk" in blue, "Installer" in white (each line splits at column 34)
+    # "RustDesk" in blue, "Installer" in white (each line splits at column 34),
+    # with the version at the end of the last line
     function Show-Banner {
         $art = @'
  ___         _   ___         _     ___         _        _ _
@@ -307,17 +308,16 @@ namespace RustDeskInstaller
 |_|_\\_,_/__/\__|___/\___/__/_\_\ |___|_||_/__/\__\__,_|_|_\___|_|
 '@
         Write-Host ''
-        foreach ($l in ($art -split "`r?`n")) {
-            if ($l.Length -gt 34) {
-                Write-Host $l.Substring(0, 34) -ForegroundColor Blue -NoNewline
-                Write-Host $l.Substring(34) -ForegroundColor White
-            } else {
-                Write-Host $l -ForegroundColor Blue
-            }
+        $lines = @($art -split "`r?`n")
+        for ($i = 0; $i -lt $lines.Count; $i++) {
+            $l = $lines[$i]
+            Write-Host $l.Substring(0, [math]::Min(34, $l.Length)) -ForegroundColor Blue -NoNewline
+            if ($l.Length -gt 34) { Write-Host $l.Substring(34) -ForegroundColor White -NoNewline }
+            if ($i -eq $lines.Count - 1) { Write-Host "  v$AppVersion" -ForegroundColor Green -NoNewline }
+            Write-Host ''
         }
         Write-Host ''
-        Write-Host " v$AppVersion" -ForegroundColor White -NoNewline
-        Write-Host '  Self-hosted RustDesk Server (hbbs + hbbr) for Windows'
+        Write-Host ' Self-hosted RustDesk Server (hbbs + hbbr) for Windows'
         Write-Host ''
     }
 
@@ -1191,7 +1191,7 @@ namespace RustDeskInstaller
                     catch { if ($i -ge 10) { throw }; Start-Sleep -Milliseconds 500 }
                 }
             }
-            # Files of the WinSW based installer (1.0.0)
+            # Files left by earlier WinSW based versions
             foreach ($f in 'hbbs-service.exe', 'hbbs-service.xml', 'hbbr-service.exe', 'hbbr-service.xml') {
                 $p = Join-Path $InstallDir $f
                 if (Test-Path -LiteralPath $p) { Remove-Item -LiteralPath $p -Force -ErrorAction SilentlyContinue }
